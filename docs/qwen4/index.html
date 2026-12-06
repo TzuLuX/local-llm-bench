@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4 explained simply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column (about 65 characters); figures are cards on the same column. */
+:root {
+  color-scheme: light;
+  --bg: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --link: #1b64be;
+  --s1: #257de0;        /* series 1: model weights, main subject */
+  --s1-soft: #84b9f3;   /* lighter step of the same hue */
+  --s2: #f47230;        /* series 2: n-gram table */
+  --s3: #00b894;        /* series 3: context */
+  --deemph: #c2c2c2;    /* context bars in an emphasis chart */
+  --cell: #e7e7e7;      /* idle cell in the animated schemes */
+  --note-bg: #eef4fc;
+  --display: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --link: #6aabf1;
+    --s1: #338ced;
+    --s1-soft: #1757ac;
+    --s2: #e76624;
+    --s3: #00a888;
+    --deemph: #5a5a5a;
+    --cell: #303030;
+    --note-bg: #14212f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b;
+  --surface: #191919;
+  --ink: #efefef;
+  --ink-2: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10);
+  --link: #6aabf1;
+  --s1: #338ced;
+  --s1-soft: #1757ac;
+  --s2: #e76624;
+  --s3: #00a888;
+  --deemph: #5a5a5a;
+  --cell: #303030;
+  --note-bg: #14212f;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+a { color: var(--link); text-underline-offset: 0.15em; }
+a:focus-visible, button:focus-visible, summary:focus-visible, .mark:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+h1, h2 { font-family: var(--display); font-weight: 600; line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 6vw, 3rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; margin-top: 3.25rem; }
+h3 { font-size: 1rem; font-weight: 600; margin: 0; }
+p { margin: 0.85rem 0 0; max-width: 65ch; }
+ul { margin: 0.85rem 0 0; padding-left: 1.2rem; max-width: 65ch; }
+li + li { margin-top: 0.4rem; }
+code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
+.eyebrow { font-size: 0.85rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 0.75rem; }
+.lead { font-size: 1.25rem; line-height: 1.5; margin-top: 1rem; }
+.meta { color: var(--ink-2); font-size: 0.95rem; }
+.idea { display: block; font-family: var(--body); font-size: 0.85rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 0.35rem; }
+
+.hero { display: flex; flex-wrap: wrap; gap: 0.5rem 2.5rem; margin-top: 1.5rem; }
+.hero div { display: flex; flex-direction: column; }
+.hero strong { font-size: 3rem; font-weight: 600; line-height: 1.1; }
+.hero span { color: var(--ink-2); font-size: 0.95rem; }
+
+figure { margin: 1.5rem 0 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+figcaption { color: var(--ink-2); font-size: 0.9rem; line-height: 1.5; margin-top: 1rem; }
+.fig-sub { color: var(--ink-2); font-size: 0.9rem; margin: 0.15rem 0 0; }
+.note { background: var(--note-bg); border-radius: 8px; padding: 0.9rem 1.1rem; margin-top: 1.25rem; max-width: 65ch; }
+.note p { margin: 0; }
+.note p + p { margin-top: 0.5rem; }
+
+/* Charts */
+.legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin: 0.9rem 0 0; padding: 0; list-style: none; font-size: 0.9rem; color: var(--ink-2); max-width: none; }
+.legend li { display: flex; align-items: center; gap: 0.45rem; margin: 0; }
+.sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sw.dot { border-radius: 50%; }
+.rows { display: grid; grid-template-columns: minmax(7rem, 13rem) 1fr; gap: 0.75rem 1rem; align-items: center; margin-top: 1.1rem; }
+.rlabel { font-size: 0.92rem; line-height: 1.3; }
+.rlabel small { display: block; color: var(--ink-2); font-size: 0.82rem; }
+.plot { position: relative; margin-right: 5rem; }
+.track { position: relative; height: 24px; background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px); border-right: 1px solid var(--grid); }
+.track.thin { height: 20px; }
+.seg { position: absolute; top: 0; bottom: 0; }
+.seg + .seg { border-left: 2px solid var(--surface); }
+.seg.end { border-radius: 0 4px 4px 0; }
+.seg span { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: #ffffff; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.endlabel { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--surface); padding: 0 4px; line-height: 1.3; }
+.endlabel.left { transform: translate(-100%, -50%); }
+.axis { position: relative; height: 1.3rem; margin-right: 5rem; font-size: 0.8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.axis span { position: absolute; top: 0.2rem; transform: translateX(-50%); }
+.axis span:first-child { transform: none; }
+.mark { cursor: default; }
+.mark:hover, .mark:focus-visible { filter: brightness(1.12); }
+.link-line { position: absolute; top: 50%; height: 2px; transform: translateY(-50%); background: var(--s1-soft); }
+.pt { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--surface); }
+.pt::after { content: ""; position: absolute; inset: -7px; }
+.range { position: absolute; top: 50%; height: 14px; min-width: 6px; transform: translateY(-50%); border-radius: 4px; background: var(--s1); }
+.parts { display: flex; gap: 2px; height: 28px; margin-top: 1.1rem; }
+.parts div { position: relative; border-radius: 4px; min-width: 6px; }
+.parts span { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: #ffffff; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+details { margin-top: 1rem; font-size: 0.9rem; }
+summary { cursor: pointer; color: var(--link); width: fit-content; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; margin-top: 0.6rem; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.3rem 1rem 0.3rem 0; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 500; }
+td.num, th.num { text-align: right; }
+.tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 6px; padding: 0.4rem 0.6rem; font-size: 0.85rem; line-height: 1.35; max-width: 16rem; }
+.tip[hidden] { display: none; }
+.tip strong { display: block; font-weight: 600; }
+
+/* Animated schemes */
+.anim-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.ctl { font: inherit; font-size: 0.85rem; color: var(--ink); background: transparent; border: 1px solid var(--axis); border-radius: 6px; padding: 0.3rem 0.7rem; cursor: pointer; }
+.ctl:hover { border-color: var(--ink-2); }
+.stage { margin-top: 1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--mono); font-size: 0.85rem; padding: 0.2rem 0.5rem; border-radius: 5px; border: 1px solid var(--axis); color: var(--ink-2); }
+.chip.cur { background: var(--s1); border-color: var(--s1); color: #ffffff; }
+.chip.ctx { border-color: var(--ink); color: var(--ink); }
+.cells { display: grid; gap: 2px; margin-top: 0.9rem; }
+.cells i { display: block; aspect-ratio: 1; border-radius: 2px; background: var(--cell); transition: background-color 0.25s; }
+.cells i.a { background: var(--s1); }
+.cells i.b { background: var(--s2); }
+.cells i.c { background: var(--s3); }
+.moe { display: grid; grid-template-columns: minmax(0, 17rem) 1fr; gap: 1.25rem; align-items: start; margin-top: 1rem; }
+.moe .cells { grid-template-columns: repeat(16, 1fr); margin-top: 0; }
+.facts { display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.92rem; }
+.facts .row { display: flex; align-items: center; gap: 0.5rem; }
+.facts strong { font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+.ngram-cells { grid-template-columns: repeat(24, 1fr); }
+.readout { margin: 0.8rem 0 0; padding: 0; list-style: none; font-size: 0.9rem; max-width: none; }
+.readout li { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.2rem 0 0; }
+.readout .sw { transform: translateY(1px); }
+.layers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1rem; }
+.layers .grp { display: flex; gap: 2px; }
+.layers i { display: block; width: 12px; height: 30px; border-radius: 2px; background: var(--s1-soft); transition: background-color 0.15s; }
+.layers i.sp { background: var(--s2); opacity: 0.45; }
+.layers i.on { background: var(--s1); }
+.layers i.sp.on { background: var(--s2); opacity: 1; }
+.ctx-cells { grid-template-columns: repeat(32, 1fr); }
+.lane { display: grid; grid-template-columns: 7.5rem 1fr 3.5rem; gap: 0.75rem; align-items: center; margin-top: 0.8rem; font-size: 0.9rem; }
+.lane .slots { display: grid; grid-template-columns: repeat(26, 1fr); gap: 2px; }
+.lane .slots i { display: block; height: 18px; border-radius: 2px; background: var(--cell); }
+.lane .slots i.a { background: var(--deemph); }
+.lane .slots i.b { background: var(--s1); }
+.lane output { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+
+.sources li { overflow-wrap: anywhere; }
+footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--grid); color: var(--ink-2); font-size: 0.9rem; }
+
+@media (max-width: 560px) {
+  .rows { grid-template-columns: 1fr; gap: 0.3rem; }
+  .rows .rlabel { margin-top: 0.6rem; }
+  .rows .spacer { display: none; }
+  .moe { grid-template-columns: 1fr; }
+  .lane { grid-template-columns: 1fr 3.5rem; }
+  .lane .name { grid-column: 1 / -1; }
+  .hero strong { font-size: 2.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cells i, .layers i { transition: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Explainer · Local LLM Bench</p>
+    <h1>Qwen4 explained simply</h1>
+    <p class="lead">The Qwen4 file takes 32 GB on disk. The model uses 22 GB of memory. This page explains the difference and the other new ideas in the model.</p>
+    <p class="meta">Model: Qwen4-35B-A3B from Alibaba, released on 4 December 2026. The measurements are ours, from 5 and 6 December 2026.</p>
+  </header>
+
+  <section>
+    <h2>The short answer</h2>
+    <div class="hero">
+      <div><strong>32 GB</strong><span>on disk</span></div>
+      <div><strong>22 GB</strong><span>in memory</span></div>
+    </div>
+    <p>The file has two parts. The first part is the model weights. The second part is a lookup table. Its name is the n-gram table.</p>
+    <p>The program loads only the weights into memory. It reads the table from the disk, a few rows at a time. Thus the memory in use is smaller than the file.</p>
+    <figure>
+      <h3>File on disk and memory in use, in GB</h3>
+      <p class="fig-sub">Qwen4-35B-A3B at 4 bits (UD-IQ4_XS) with Unsloth Studio</p>
+      <div id="chart-split"></div>
+      <figcaption>The sizes of the two parts of the file come from the Unsloth repository on Hugging Face. The memory is our measurement on a Mac Studio M1 Max, with a context of 65,536 tokens. The item "Context and other" is the difference between the measured memory and the weights.</figcaption>
+    </figure>
+    <div class="note">
+      <p><strong>On disk</strong> you need the full file: 32 GB, on an SSD.</p>
+      <p><strong>In memory</strong> you need approximately 22 GB.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What is in the file</h2>
+    <p>Qwen4 has approximately 57 billion parameters. The name says "35B" because it counts only the main model.</p>
+    <figure>
+      <h3>The parameters of Qwen4, in billions</h3>
+      <p class="fig-sub">Three parts with three different functions</p>
+      <div id="chart-params"></div>
+      <figcaption>Sources: official model card and Hugging Face blog.</figcaption>
+    </figure>
+    <ul>
+      <li><strong>Main model: 35 billion.</strong> It does the calculations. It must stay in memory.</li>
+      <li><strong>N-gram table: 20.5 billion.</strong> It is a table to read. It can stay on disk.</li>
+      <li><strong>MTP: 2 billion.</strong> It makes generation faster.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="idea">Idea 1</span>A table that stays on disk</h2>
+    <p>The n-gram table has 10 million rows. Each row contains 2,048 numbers. The total is 20.5 billion parameters.</p>
+    <p>For each token the model reads 16 rows. Eight rows depend on the last two tokens. Eight rows depend on the last three tokens.</p>
+    <p>The model does not do calculations on the full table. It reads only the necessary rows. Thus the table does not use GPU memory.</p>
+    <figure>
+      <div class="anim-head">
+        <h3>For each token: 16 rows read out of 10 million</h3>
+        <button class="ctl" type="button" id="ctl-ngram">Pause</button>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="chips" id="ngram-chips"></div>
+        <div class="cells ngram-cells" id="ngram-cells"></div>
+      </div>
+      <ul class="readout">
+        <li><span class="sw" style="background:var(--s2)"></span><span id="ngram-bi"></span></li>
+        <li><span class="sw" style="background:var(--s3)"></span><span id="ngram-tri"></span></li>
+      </ul>
+      <figcaption>Simplified diagram. The real table has 10 million rows; you see 240 here. The same words always read the same rows.</figcaption>
+    </figure>
+    <div class="note">
+      <p><strong>It depends on the program.</strong> Unsloth Studio keeps the table on disk automatically. With llama.cpp you must use the options <code>--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="idea">Idea 2</span>A few experts at a time</h2>
+    <p>Each layer of the main model has 256 experts. An expert is a small specialised network.</p>
+    <p>For each token the model selects 8 experts. A ninth expert, the shared one, always operates.</p>
+    <p>Thus approximately 3 billion parameters out of 35 operate for each token. The model generates at the speed of a small model.</p>
+    <figure>
+      <div class="anim-head">
+        <h3>The active experts change at each token</h3>
+        <button class="ctl" type="button" id="ctl-moe">Pause</button>
+      </div>
+      <div class="moe">
+        <div class="cells" id="moe-cells" aria-hidden="true"></div>
+        <div class="facts">
+          <div class="row"><span class="sw" style="background:var(--s1)"></span><span><strong>8</strong> experts selected out of 256</span></div>
+          <div class="row"><span class="sw" style="background:var(--s2)"></span><span><strong>1</strong> shared expert, always active</span></div>
+          <div class="row" aria-hidden="true"><span>Token:</span><span class="chip cur" id="moe-token"></span></div>
+        </div>
+      </div>
+      <figcaption>Diagram of one layer. The official model card gives 3 billion active parameters; the Hugging Face blog gives approximately 3.8.</figcaption>
+    </figure>
+    <div class="note">
+      <p><strong>The memory does not decrease.</strong> The model selects different experts for each token. All the experts must stay in memory.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="idea">Idea 3</span>Two types of attention</h2>
+    <p>The model has 40 layers, in 10 groups of 4.</p>
+    <p>The first three layers of each group use linear attention. These layers keep a memory of fixed size. They update it at each token.</p>
+    <p>The fourth layer uses sparse attention. An index divides the context into groups of 4 tokens. Then it selects a maximum of 512 groups, that is 2,048 tokens. The layer reads only those tokens.</p>
+    <figure>
+      <div class="anim-head">
+        <h3>40 layers: three linear, then one sparse</h3>
+        <button class="ctl" type="button" id="ctl-layers">Pause</button>
+      </div>
+      <ul class="legend">
+        <li><span class="sw" style="background:var(--s1)"></span>Linear attention: 30 layers</li>
+        <li><span class="sw" style="background:var(--s2)"></span>Sparse attention: 10 layers</li>
+      </ul>
+      <div class="layers" id="layers" aria-hidden="true"></div>
+      <p class="fig-sub" style="margin-top:1rem">The context, divided into groups of tokens. The sparse layer reads only the selected groups.</p>
+      <div class="cells ctx-cells" id="ctx-cells" aria-hidden="true"></div>
+      <figcaption>Diagram not to scale. Sources: official model card and Hugging Face blog.</figcaption>
+    </figure>
+    <p>Result: the context can reach 1,048,576 tokens. Alibaba states that the memory for the context is much smaller.</p>
+    <p>Our measurement: from 65,536 to 131,072 tokens the memory increased from 22.0 to 24.1 GB.</p>
+  </section>
+
+  <section>
+    <h2><span class="idea">Idea 4</span>More tokens for each step</h2>
+    <p>MTP means Multi-Token Prediction. It is one more layer. At 4 bits it takes approximately 0.6 GB.</p>
+    <p>MTP proposes the next tokens in advance. The main model checks each proposal. If the proposal is correct, the model accepts it and saves one step.</p>
+    <figure>
+      <div class="anim-head">
+        <h3>Tokens generated in the same time</h3>
+        <button class="ctl" type="button" id="ctl-mtp">Pause</button>
+      </div>
+      <div class="lane"><span class="name">Without MTP</span><div class="slots" id="mtp-a" aria-hidden="true"></div><output id="mtp-a-n">0</output></div>
+      <div class="lane"><span class="name">With MTP</span><div class="slots" id="mtp-b" aria-hidden="true"></div><output id="mtp-b-n">0</output></div>
+      <figcaption>Diagram with the ratio of 1.3 measured by Unsloth. Hugging Face measured 22% more on an M5 Mac.</figcaption>
+    </figure>
+    <p>We did not check if MTP was active in our tests.</p>
+  </section>
+
+  <section>
+    <h2><span class="idea">Idea 5</span>Fewer tokens for the same work</h2>
+    <p>Alibaba states that Qwen4 uses fewer turns and shorter reasoning. Our tests on the short tasks agree.</p>
+    <figure>
+      <h3>Tokens generated per run</h3>
+      <p class="fig-sub">Mean of 12 runs on four short tasks, Mac Studio M1 Max</p>
+      <div id="chart-tokens"></div>
+      <figcaption>Our measurements with Unsloth Studio and OpenCode. All three models passed 12 tasks out of 12.</figcaption>
+    </figure>
+    <p>Qwen4 used 8.0 turns per run. The other two models used 11.8 and 12.5.</p>
+    <p>In the hard task, with a context of 131,072 tokens and one hour of time, Qwen4 passed 3 times out of 3. Gemma 4 passed once. Nemotron 3.5 did not pass.</p>
+  </section>
+
+  <section>
+    <h2>How much memory you need</h2>
+    <p>Select the quantisation for the memory of your computer. Fewer bits mean less memory and less precision.</p>
+    <figure>
+      <h3>Memory necessary for each quantisation, in GB</h3>
+      <p class="fig-sub">System memory plus video memory, or unified memory</p>
+      <ul class="legend">
+        <li><span class="sw" style="background:var(--s1)"></span>Range given by Unsloth</li>
+        <li><span class="sw dot" style="background:var(--s2)"></span>Our measurement: 22.0 GB with a context of 65,536 tokens</li>
+      </ul>
+      <div id="chart-quant"></div>
+      <figcaption>Source of the ranges: the Unsloth guide for Qwen4.</figcaption>
+    </figure>
+    <ul>
+      <li><strong>With 24 GB</strong> use <code>UD-IQ4_XS</code>. There is little free space: we measured 22.0 GB.</li>
+      <li><strong>With 18 GB</strong> use <code>UD-IQ3_XXS</code> with a short context.</li>
+      <li><strong>With a 16 GB GPU</strong> use a quantisation at 2 or 3 bits.</li>
+      <li><strong>On disk</strong> keep free space for the full file. Use an SSD.</li>
+    </ul>
+
+    <p style="margin-top:1.75rem"><strong>The program is important.</strong> Not all programs keep the table on disk. Check the memory in use after the model loads.</p>
+    <figure>
+      <h3>File and memory with four programs, in GB</h3>
+      <p class="fig-sub">Qwen4-35B-A3B at 4 bits</p>
+      <ul class="legend">
+        <li><span class="sw dot" style="background:var(--s1-soft)"></span>File on disk</li>
+        <li><span class="sw dot" style="background:var(--s1)"></span>Memory in use</li>
+      </ul>
+      <div id="chart-engines"></div>
+      <figcaption>First three rows: our measurements with a context of 65,536 tokens, on a Mac Studio M1 Max and on a MacBook Pro M4 Max. Last row: measurement by Unsloth with mlx-lm, text-only build, which keeps everything in memory.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Limits of this page</h2>
+    <ul>
+      <li>The measurements come from two Apple computers. On other computers the values can change.</li>
+      <li>The model is only a few days old. The programs change quickly.</li>
+      <li>The animated diagrams are simplified. They are not to scale.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Sources</h2>
+    <ul class="sources">
+      <li><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Official model card of Qwen4-35B-A3B</a>: parameters, layers, experts, context.</li>
+      <li><a href="https://huggingface.co/blog/qwen4">Hugging Face blog on Qwen4</a>: the 16 rows per token, the two types of attention, MTP.</li>
+      <li><a href="https://unsloth.ai/docs/models/qwen4">Unsloth guide for Qwen4</a>: table on disk, memory for each quantisation, speed with MTP.</li>
+      <li><a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF">Unsloth GGUF repository</a>: sizes of the parts of the file.</li>
+      <li><a href="https://github.com/TzuLuX/local-llm-bench">Local LLM Bench</a>: our measurements of memory, tokens and results.</li>
+    </ul>
+  </section>
+
+  <footer>This page uses simplified English: short sentences, the active voice and one word for each concept, with the rules of ASD-STE100 applied in part.</footer>
+</main>
+
+<script>
+(() => {
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  // A comma every three digits, a point before the decimals.
+  const num = (v, d = 1) => {
+    const [i, f] = v.toFixed(d).split('.');
+    return i.replace(/\B(?=(\d{3})+$)/g, ',') + (f ? '.' + f : '');
+  };
+  const pct = (v, max) => (v / max * 100) + '%';
+
+  // One tooltip for every chart: the value leads, the label follows.
+  const tip = el('div', 'tip');
+  tip.hidden = true;
+  document.body.append(tip);
+  const place = (x, y) => {
+    const r = tip.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(x + 12, innerWidth - r.width - 8)) + 'px';
+    tip.style.top = Math.max(8, y - r.height - 12) + 'px';
+  };
+  const bindTip = (node, value, label) => {
+    node.classList.add('mark');
+    node.tabIndex = 0;
+    node.setAttribute('role', 'img');
+    node.setAttribute('aria-label', label + ': ' + value);
+    const show = (x, y) => {
+      tip.replaceChildren(el('strong', null, value), el('span', null, label));
+      tip.hidden = false;
+      place(x, y);
+    };
+    node.addEventListener('pointerenter', e => show(e.clientX, e.clientY));
+    node.addEventListener('pointermove', e => place(e.clientX, e.clientY));
+    node.addEventListener('pointerleave', () => { tip.hidden = true; });
+    node.addEventListener('focus', () => { const r = node.getBoundingClientRect(); show(r.left + r.width / 2, r.top); });
+    node.addEventListener('blur', () => { tip.hidden = true; });
+  };
+
+  const axis = (max, step) => {
+    const a = el('div', 'axis');
+    for (let v = 0; v <= max; v += step) {
+      const t = el('span', null, String(v));
+      t.style.left = pct(v, max);
+      a.append(t);
+    }
+    return a;
+  };
+  const track = (max, step, thin) => {
+    const t = el('div', thin ? 'track thin' : 'track');
+    t.style.backgroundSize = pct(step, max) + ' 100%';
+    return t;
+  };
+  const rowLabel = (name, small) => {
+    const l = el('div', 'rlabel', name);
+    if (small) l.append(el('small', null, small));
+    return l;
+  };
+  const tableView = (head, rows) => {
+    const d = el('details');
+    d.append(el('summary', null, 'Data as a table'));
+    const wrap = el('div', 'tablewrap');
+    const t = el('table');
+    const hr = el('tr');
+    head.forEach((h, i) => hr.append(el('th', i ? 'num' : null, h)));
+    t.append(hr);
+    rows.forEach(r => {
+      const tr = el('tr');
+      r.forEach((c, i) => tr.append(el('td', i ? 'num' : null, c)));
+      t.append(tr);
+    });
+    wrap.append(t);
+    d.append(wrap);
+    return d;
+  };
+  const legend = items => {
+    const ul = el('ul', 'legend');
+    items.forEach(([color, text]) => {
+      const li = el('li');
+      const sw = el('span', 'sw');
+      sw.style.background = color;
+      li.append(sw, document.createTextNode(text));
+      ul.append(li);
+    });
+    return ul;
+  };
+
+  // 1. File on disk against memory in use (stacked bars on one axis).
+  (() => {
+    const max = 36, step = 6;
+    const kinds = {
+      weights: ['var(--s1)', 'Model weights'],
+      table: ['var(--s2)', 'N-gram table'],
+      context: ['var(--s3)', 'Context and other'],
+    };
+    const data = [
+      { name: 'File on disk', total: 32.0, segs: [['weights', 20.5], ['table', 11.5]] },
+      { name: 'Memory in use', total: 22.0, segs: [['weights', 20.5], ['context', 1.5]] },
+    ];
+    const host = document.getElementById('chart-split');
+    host.append(legend(Object.values(kinds)));
+    const rows = el('div', 'rows');
+    data.forEach(d => {
+      const plot = el('div', 'plot');
+      const t = track(max, step);
+      let x = 0;
+      d.segs.forEach(([k, v], i) => {
+        const s = el('div', 'seg' + (i === d.segs.length - 1 ? ' end' : ''));
+        s.style.left = pct(x, max);
+        s.style.width = pct(v, max);
+        s.style.background = kinds[k][0];
+        if (v / max > 0.12) s.append(el('span', null, num(v)));
+        bindTip(s, num(v) + ' GB', d.name + ', ' + kinds[k][1].toLowerCase());
+        t.append(s);
+        x += v;
+      });
+      const lab = el('div', 'endlabel', num(d.total) + ' GB');
+      lab.style.left = 'calc(' + pct(d.total, max) + ' + 8px)';
+      t.append(lab);
+      plot.append(t);
+      rows.append(rowLabel(d.name), plot);
+    });
+    rows.append(el('div', 'spacer'), axis(max, step));
+    host.append(rows, tableView(
+      ['', 'Model weights', 'N-gram table', 'Context and other', 'Total'],
+      [['File on disk', '20.5', '11.5', '0', '32.0'], ['Memory in use', '20.5', '0', '1.5', '22.0']]
+    ));
+  })();
+
+  // 2. Parameters: one whole split into three parts (tall segmented bar).
+  (() => {
+    const parts = [
+      ['Main model', 35, 'var(--s1)'],
+      ['N-gram table', 20.5, 'var(--s2)'],
+      ['MTP: 2', 2, 'var(--s3)'],
+    ];
+    const host = document.getElementById('chart-params');
+    const bar = el('div', 'parts');
+    parts.forEach(([name, v, color]) => {
+      const p = el('div');
+      p.style.flex = v + ' 1 0';
+      p.style.background = color;
+      if (v > 10) p.append(el('span', null, num(v, v % 1 ? 1 : 0)));
+      bindTip(p, num(v, v % 1 ? 1 : 0) + ' billion', name.replace(': 2', ''));
+      bar.append(p);
+    });
+    host.append(bar, legend(parts.map(([name, , color]) => [color, name])), tableView(
+      ['Part', 'Billions of parameters'],
+      [['Main model', '35'], ['N-gram table', '20.5'], ['MTP', '2'], ['Total', '57.5']]
+    ));
+  })();
+
+  // 3. Tokens generated per run: one model is the point, the others are context.
+  (() => {
+    const max = 4000, step = 1000;
+    const data = [['Qwen4', 2481, true], ['Nemotron 3.5', 3502, false], ['Gemma 4', 3893, false]];
+    const host = document.getElementById('chart-tokens');
+    const rows = el('div', 'rows');
+    data.forEach(([name, v, main]) => {
+      const plot = el('div', 'plot');
+      const t = track(max, step);
+      const s = el('div', 'seg end');
+      s.style.left = '0';
+      s.style.width = pct(v, max);
+      s.style.background = main ? 'var(--s1)' : 'var(--deemph)';
+      bindTip(s, num(v, 0) + ' tokens', name + ', per run');
+      const lab = el('div', 'endlabel', num(v, 0));
+      lab.style.left = 'calc(' + pct(v, max) + ' + 8px)';
+      t.append(s, lab);
+      plot.append(t);
+      rows.append(rowLabel(name), plot);
+    });
+    const ax = el('div', 'axis');
+    for (let v = 0; v <= max; v += step) {
+      const tk = el('span', null, num(v, 0));
+      tk.style.left = pct(v, max);
+      ax.append(tk);
+    }
+    rows.append(el('div', 'spacer'), ax);
+    host.append(rows, tableView(
+      ['Model', 'Tokens per run', 'Turns per run'],
+      [['Qwen4', '2,481', '8.0'], ['Nemotron 3.5', '3,502', '12.5'], ['Gemma 4', '3,893', '11.8']]
+    ));
+  })();
+
+  // 4. Memory needed per quantization: ranges, plus our measured point.
+  (() => {
+    const max = 48, step = 8;
+    const data = [['1 bit', 10, 11], ['2 bits', 12, 16], ['3 bits', 17, 19], ['4 bits', 21, 25], ['5 bits', 26, 28], ['6 bits', 29, 31], ['8 bits', 41, 41]];
+    const host = document.getElementById('chart-quant');
+    const rows = el('div', 'rows');
+    data.forEach(([name, lo, hi]) => {
+      const plot = el('div', 'plot');
+      const t = track(max, step, true);
+      const r = el('div', 'range');
+      r.style.left = pct(lo, max);
+      r.style.width = pct(hi - lo, max);
+      const text = lo === hi ? lo + ' GB' : lo + '–' + hi + ' GB';
+      bindTip(r, text, 'Quantisation at ' + name);
+      const lab = el('div', 'endlabel', text);
+      lab.style.left = 'calc(' + pct(hi, max) + ' + 12px)';
+      t.append(r, lab);
+      if (name === '4 bits') {
+        const p = el('div', 'pt');
+        p.style.left = pct(22, max);
+        p.style.background = 'var(--s2)';
+        bindTip(p, '22.0 GB', 'Our measurement, UD-IQ4_XS, context of 65,536 tokens');
+        t.append(p);
+      }
+      plot.append(t);
+      rows.append(rowLabel(name), plot);
+    });
+    rows.append(el('div', 'spacer'), axis(max, step));
+    host.append(rows, tableView(
+      ['Quantisation', 'Minimum memory (GB)', 'Maximum memory (GB)'],
+      data.map(([n, lo, hi]) => [n, String(lo), String(hi)])
+    ));
+  })();
+
+  // 5. File size against memory in use, per program (dumbbell: one hue, two shades).
+  (() => {
+    const max = 40, step = 8;
+    const data = [
+      ['Unsloth Studio', 'GGUF UD-IQ4_XS', 32.0, 22.0],
+      ['Ollama', 'GGUF Q4_K_M', 36.1, 24.6],
+      ['Ollama', 'MLX NVFP4', 35.9, 25.5],
+      ['mlx-lm', '4 bits, text only', 34.0, 35.0],
+    ];
+    const host = document.getElementById('chart-engines');
+    const rows = el('div', 'rows');
+    data.forEach(([name, small, file, mem]) => {
+      const plot = el('div', 'plot');
+      const t = track(max, step);
+      const lo = Math.min(file, mem), hi = Math.max(file, mem);
+      const line = el('div', 'link-line');
+      line.style.left = pct(lo, max);
+      line.style.width = pct(hi - lo, max);
+      const pf = el('div', 'pt');
+      pf.style.left = pct(file, max);
+      pf.style.background = 'var(--s1-soft)';
+      bindTip(pf, num(file) + ' GB', name + ', ' + small + ': file on disk');
+      const pm = el('div', 'pt');
+      pm.style.left = pct(mem, max);
+      pm.style.background = 'var(--s1)';
+      bindTip(pm, num(mem) + ' GB', name + ', ' + small + ': memory in use');
+      const l1 = el('div', 'endlabel left', num(lo));
+      l1.style.left = 'calc(' + pct(lo, max) + ' - 14px)';
+      const l2 = el('div', 'endlabel', num(hi));
+      l2.style.left = 'calc(' + pct(hi, max) + ' + 14px)';
+      t.append(line, pf, pm, l1, l2);
+      plot.append(t);
+      rows.append(rowLabel(name, small), plot);
+    });
+    rows.append(el('div', 'spacer'), axis(max, step));
+    host.append(rows, tableView(
+      ['Program', 'File on disk (GB)', 'Memory in use (GB)'],
+      data.map(([n, s, f, m]) => [n + ', ' + s, num(f), num(m)])
+    ));
+  })();
+
+  // Animated schemes. Each one draws a complete first frame, then steps on a timer.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animate = (buttonId, ms, step) => {
+    const b = document.getElementById(buttonId);
+    step();
+    if (calm) {
+      b.textContent = 'Next step';
+      b.addEventListener('click', step);
+      return;
+    }
+    let id = setInterval(step, ms);
+    b.addEventListener('click', () => {
+      if (id) { clearInterval(id); id = 0; b.textContent = 'Resume'; }
+      else { id = setInterval(step, ms); b.textContent = 'Pause'; }
+    });
+  };
+  const fill = (host, n) => {
+    const cells = [];
+    for (let i = 0; i < n; i++) { const c = el('i'); host.append(c); cells.push(c); }
+    return cells;
+  };
+  const pick = (n, k) => {
+    const s = new Set();
+    while (s.size < k) s.add(Math.floor(Math.random() * n));
+    return [...s];
+  };
+  const hashRows = (text, n, k) => {
+    let h = 2166136261;
+    for (const ch of text) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    const s = new Set();
+    while (s.size < k) { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; s.add(h % n); }
+    return [...s];
+  };
+
+  // N-gram table: the last two and the last three tokens choose the rows.
+  (() => {
+    const words = ['The', 'cat', 'sleeps', 'on', 'the', 'sofa', 'at', 'home'];
+    const chips = words.map(w => el('span', 'chip', w));
+    document.getElementById('ngram-chips').append(...chips);
+    const cells = fill(document.getElementById('ngram-cells'), 240);
+    const bi = document.getElementById('ngram-bi'), tri = document.getElementById('ngram-tri');
+    let i = 1;
+    animate('ctl-ngram', 1700, () => {
+      i = i >= words.length - 1 ? 2 : i + 1;
+      chips.forEach((c, j) => { c.className = 'chip' + (j === i ? ' cur' : j === i - 1 || j === i - 2 ? ' ctx' : ''); });
+      const two = words.slice(i - 1, i + 1).join(' '), three = words.slice(i - 2, i + 1).join(' ');
+      cells.forEach(c => { c.className = ''; });
+      const a = hashRows(two, 240, 8);
+      a.forEach(n => { cells[n].className = 'b'; });
+      hashRows(three, 240, 16).filter(n => !a.includes(n)).slice(0, 8).forEach(n => { cells[n].className = 'c'; });
+      bi.textContent = 'Last two tokens "' + two + '": 8 rows';
+      tri.textContent = 'Last three tokens "' + three + '": 8 rows';
+    });
+  })();
+
+  // Mixture of experts: 8 of 256 cells light up for each token, the shared one stays on.
+  (() => {
+    const words = ['The', 'model', 'selects', 'eight', 'experts', 'for', 'each', 'token'];
+    const cells = fill(document.getElementById('moe-cells'), 256);
+    // The shared expert is not one of the 256: it has its own cell under the grid, always on.
+    const shared = el('i', 'b');
+    shared.style.marginTop = '4px';
+    document.getElementById('moe-cells').append(shared);
+    const token = document.getElementById('moe-token');
+    let i = -1;
+    animate('ctl-moe', 1100, () => {
+      i = (i + 1) % words.length;
+      token.textContent = words[i];
+      cells.forEach(c => { c.className = ''; });
+      pick(256, 8).forEach(n => { cells[n].className = 'a'; });
+    });
+  })();
+
+  // Layers: a token goes through 10 groups of 3 linear layers and 1 sparse layer.
+  (() => {
+    const host = document.getElementById('layers');
+    const layers = [];
+    for (let g = 0; g < 10; g++) {
+      const grp = el('span', 'grp');
+      for (let k = 0; k < 4; k++) { const c = el('i', k === 3 ? 'sp' : ''); grp.append(c); layers.push(c); }
+      host.append(grp);
+    }
+    const ctx = fill(document.getElementById('ctx-cells'), 96);
+    let i = calm ? 2 : -1;
+    animate('ctl-layers', calm ? 0 : 260, () => {
+      i = (i + 1) % 40;
+      layers.forEach((c, j) => c.classList.toggle('on', j === i));
+      if (i % 4 === 3) {
+        ctx.forEach(c => { c.className = ''; });
+        pick(96, 7).forEach(n => { ctx[n].className = 'b'; });
+      } else if (i % 4 === 0) {
+        ctx.forEach(c => { c.className = ''; });
+      }
+    });
+  })();
+
+  // Multi-token prediction: two lanes fill at a ratio of 1 to 1.3.
+  (() => {
+    const a = fill(document.getElementById('mtp-a'), 26), b = fill(document.getElementById('mtp-b'), 26);
+    const na = document.getElementById('mtp-a-n'), nb = document.getElementById('mtp-b-n');
+    let t = calm ? 13 : 0, hold = 0;
+    animate('ctl-mtp', 320, () => {
+      if (hold > 0) { hold--; if (hold === 0) t = 0; return; }
+      t++;
+      const ca = Math.min(26, t), cb = Math.min(26, Math.round(t * 1.3));
+      a.forEach((c, j) => { c.className = j < ca ? 'a' : ''; });
+      b.forEach((c, j) => { c.className = j < cb ? 'b' : ''; });
+      na.textContent = ca;
+      nb.textContent = cb;
+      if (cb >= 26) hold = calm ? 1 : 5;
+    });
+  })();
+})();
+</script>
+</body>
+</html>

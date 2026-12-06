@@ -473,6 +473,10 @@ To compare two machines you need `results.csv` and `models.csv`. The reference r
 in [RESULTS.md](RESULTS.md) for Unsloth Studio and in [RESULTS-ollama.md](RESULTS-ollama.md)
 for Ollama.
 
+Why the Qwen4 file takes 32 GB on disk and 22 GB in memory is explained by a page with
+charts and animated diagrams: [`docs/qwen4/index.html`](docs/qwen4/index.html). It is a
+self-contained page: clone the repository and open it in a browser.
+
 ## Isolation and security
 
 OpenCode runs with automatic approval of permissions: the model creates files and runs
@@ -532,6 +536,7 @@ models-ollama.conf   The list of models for Ollama
 tasks/               One task per folder: prompt.txt, seed/, check.sh
 RESULTS.md           The reference results
 RESULTS-ollama.md    The results obtained with Ollama
+docs/qwen4/          An explainer page on Qwen4, to open in a browser
 results/             The results of your own runs (excluded from git)
 LICENSE              The MIT license
 ```
