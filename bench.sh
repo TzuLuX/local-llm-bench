@@ -20,7 +20,7 @@
 # MODELS_FILE      model list (default models.conf or models-ollama.conf next to this script)
 # SANDBOX          0 runs the agent without the kernel sandbox (default 1)
 set -u
-VERSION=0.1.1
+VERSION=1.0.0
 echo "Local LLM Bench $VERSION"
 cd "$(dirname "$0")" || exit 1
 ROOT=$(pwd -P)
