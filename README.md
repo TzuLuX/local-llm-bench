@@ -347,9 +347,10 @@ Face written as `hf.co/<repository>:<quant>`.
 
 `gemma` and `nemotron` are the same files as in the Unsloth Studio list, with the same
 sampling. `qwen4` is not: its GGUF repository on Hugging Face holds split files, which
-Ollama cannot pull, and the build in the Ollama library is a larger one (about 56 billion
-parameters). On a Mac with Apple Silicon, Ollama 0.40 pulls it as an NVFP4 build for its MLX
-engine instead of the Q4_K_M GGUF file.
+Ollama cannot pull. The build in the Ollama library is the same model with another
+quantisation: the 56 billion parameters that Ollama shows are the total with the n-gram
+table and MTP, while "35B" counts the main model only. On a Mac with Apple Silicon, Ollama
+0.40 pulls it as an NVFP4 build for its MLX engine instead of the Q4_K_M GGUF file.
 
 All four passed `wordfreq` through Ollama 0.40.21 on a Mac Studio M1 Max. The results in
 [RESULTS-ollama.md](RESULTS-ollama.md) were obtained with other builds of these models: see

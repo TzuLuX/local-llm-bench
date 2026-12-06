@@ -108,9 +108,9 @@ Mean of the runs in seconds, with minimum and maximum in brackets.
 ## Comparison with the reference test
 
 The [reference test](RESULTS.md) was run on a Mac Studio M1 Max with 64 GB and Unsloth
-Studio. The models in common are Gemma and Qwen4, but with different quants, and for Qwen4
-a different model too: Ollama's `qwen4-35b` has 56.4 billion parameters, Unsloth's
-Qwen4-35B-A3B has 35.
+Studio. The models in common are Gemma and Qwen4, but with different quants. Qwen4 is the
+same model: the 56.4 billion parameters that Ollama reports for `qwen4-35b` are the total
+with the n-gram table and MTP, while "35B" counts the main model only.
 
 | | Gemma, reference | Gemma, M4 Max | Qwen4, reference | Qwen4, M4 Max |
 |---|---|---|---|---|
@@ -176,8 +176,7 @@ was reached in 7 runs out of 9; here in 4 out of 12.
 | Reference: Mac Studio M1 Max, Unsloth | 47/72 (23, 0, 24) | 65/72 (20, 22, 23) |
 | Mac M4 Max, Ollama | 72/72 (24, 24, 24) | 51/72 (21, 20, 10) |
 
-The comparison is indicative: the machine, the engine, the quantisation and, for Qwen4, the
-model too (56.4 billion parameters against 35) all change.
+The comparison is indicative: the machine, the engine and the quantisation all change.
 
 ## Limits
 
