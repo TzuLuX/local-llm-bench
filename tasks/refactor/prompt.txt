@@ -1,0 +1,1 @@
+The function parse_duration is duplicated in report_a.py, report_b.py and report_c.py. Refactor: move it into a new module durations.py, make the three report modules use that single implementation, and remove the duplicated definitions. Behaviour must not change and the tests in test_reports.py must still pass. Do not modify test_reports.py. Run the tests before you finish.

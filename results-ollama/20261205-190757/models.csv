@@ -1,0 +1,2 @@
+model,quant,ctx,gen_tokens_per_s,memory_gb
+qwen4,Q4_K_M,32768,63.1,24.3

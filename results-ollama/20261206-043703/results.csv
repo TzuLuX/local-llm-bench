@@ -1,0 +1,10 @@
+model,quant,task,run,pass,seconds,timed_out,steps,tool_calls,tool_errors,out_tokens,reasoning_tokens,peak_ctx_tokens,errors,score
+gemma,Q5_K_M,sheet,1,0,909,0,9,8,0,31276,0,32825,1,21/24
+gemma,Q5_K_M,sheet,2,0,1692,0,17,16,3,38148,0,46884,3,20/24
+gemma,Q5_K_M,sheet,3,0,1800,1,6,6,0,25784,0,29486,4,10/24
+qwen-coder,Q4_K_M,sheet,1,0,1801,1,25,25,1,18497,0,26329,1,12/24
+qwen-coder,Q4_K_M,sheet,2,0,1185,0,20,19,1,11744,0,21921,0,23/24
+qwen-coder,Q4_K_M,sheet,3,0,1800,1,1,2,1,70,0,5663,1,0/24
+gpt-oss,MXFP4,sheet,1,0,368,0,5,4,0,6482,0,11572,2,0/24
+gpt-oss,MXFP4,sheet,2,0,229,0,24,23,5,12013,0,19635,0,6/24
+gpt-oss,MXFP4,sheet,3,0,476,0,41,40,10,18903,0,34790,2,4/24

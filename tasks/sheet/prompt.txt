@@ -1,0 +1,3 @@
+Read SPEC.md in the current directory and implement the module it describes in sheet.py.
+
+Follow the specification exactly: your work will be verified with a hidden test suite that covers every rule in it, including the error cases. Write your own tests and run them before you finish.

@@ -1,0 +1,9 @@
+Create a Python 3 script named wordfreq.py in the current directory, using only the standard library.
+
+Usage: python3 wordfreq.py [-n N] FILE
+
+It reads the UTF-8 text file FILE and counts words case-insensitively. A word is a maximal run of the letters a-z after lowercasing; every other character is a separator. It prints the N most frequent words (default 10), one per line, as the word, a single space and its count, ordered by count descending and then alphabetically.
+
+If FILE does not exist, print an error message to stderr and exit with status 2.
+
+Test the script before you finish.

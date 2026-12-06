@@ -1,0 +1,4 @@
+model,quant,task,run,pass,seconds,timed_out,steps,tool_calls,tool_errors,out_tokens,reasoning_tokens,peak_ctx_tokens,errors,score
+qwen4,Q4_K_M,sheet,1,1,1492,0,69,69,0,70815,0,45591,0,24/24
+qwen4,Q4_K_M,sheet,2,1,1623,0,87,87,0,77281,0,49429,0,24/24
+qwen4,Q4_K_M,sheet,3,1,1801,1,105,106,0,86340,0,49017,1,24/24

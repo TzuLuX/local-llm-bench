@@ -1,0 +1,4 @@
+model,quant,ctx,gen_tokens_per_s,memory_gb
+gemma,Q5_K_M,65536,77.8,20.1
+qwen-coder,Q4_K_M,65536,13.9,22.2
+gpt-oss,MXFP4,65536,77.7,13

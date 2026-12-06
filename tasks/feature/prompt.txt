@@ -1,0 +1,8 @@
+This directory contains a small todo command line tool (todo.py and store.py). Add two features:
+
+1. The add command accepts an optional --priority flag with the choices low, medium and high (default medium). The priority is stored with the task. The list command shows it in parentheses after the id, for example: [ ] 1 (high) Buy milk
+   Tasks saved by older versions have no priority and must be listed as medium.
+
+2. A new stats command prints exactly three lines: "total: N", "done: N" and "pending: N".
+
+Keep all existing behaviour unchanged. Try the commands yourself before you finish.
