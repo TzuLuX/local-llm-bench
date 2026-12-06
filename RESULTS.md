@@ -11,13 +11,14 @@ one hour Qwen4 passes it three times out of three, Gemma once and Nemotron never
 
 ## Configuration
 
-| Model | Quant | Sampling |
-|---|---|---|
-| Qwen4-35B-A3B | UD-IQ4_XS | temp 1.0, top-p 0.95, top-k 20, min-p 0 |
-| Gemma 4 26B-A4B | UD-Q4_K_XL | temp 1.0, top-p 0.95, top-k 64 |
-| Nemotron 3.5 Lightning 30B-A3B | UD-IQ4_NL | temp 0.6, top-p 0.95, min-p 0.01 |
+| Model | Released | Quant | Sampling |
+|---|---|---|---|
+| Qwen4-35B-A3B | 4 December 2026 | UD-IQ4_XS | temp 1.0, top-p 0.95, top-k 20, min-p 0 |
+| Gemma 4 26B-A4B | 2 April 2026 | UD-Q4_K_XL | temp 1.0, top-p 0.95, top-k 64 |
+| Nemotron 3.5 Lightning 30B-A3B | 11 August 2026 | UD-IQ4_NL | temp 0.6, top-p 0.95, min-p 0.01 |
 
-The sampling values are the effective ones, read from the llama-server logs.
+The release date is the day the weights were published: Qwen4 had come out the day before
+the tests. The sampling values are the effective ones, read from the llama-server logs.
 
 Context of 65,536 tokens, reasoning on, vision module off, three repetitions per task
 (`RUNS=3`): 12 runs per model, 36 in all. The Nemotron series was run separately, after the

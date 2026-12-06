@@ -15,12 +15,15 @@ script as it was just before version 0.1.0: the same code, without the version l
 
 ## Configuration
 
-| Model | Ollama tag | Quant | Sampling |
-|---|---|---|---|
-| Qwen4 | `qwen4-35b:latest` | Q4_K_M | temp 1.0, top-p 0.95, top-k 20, min-p 0 |
-| Gemma 4 26B-A4B | `gemma4-26b-a4:latest` | Q5_K_M | temp 1.0, top-p 0.95, top-k 64 |
-| NEO-CODER-MAX (Qwen3.8-27B) | `qwen3.8-coder:27b` | Q4_K_M | the model's own (temp 0.6, top-p 0.95, top-k 20) |
-| gpt-oss 20B | `gpt-oss:20b` | MXFP4 | temp 1.0, top-p 1.0 |
+| Model | Released | Ollama tag | Quant | Sampling |
+|---|---|---|---|---|
+| Qwen4 | 4 December 2026 | `qwen4-35b:latest` | Q4_K_M | temp 1.0, top-p 0.95, top-k 20, min-p 0 |
+| Gemma 4 26B-A4B | 2 April 2026 | `gemma4-26b-a4:latest` | Q5_K_M | temp 1.0, top-p 0.95, top-k 64 |
+| NEO-CODER-MAX (Qwen3.8-27B) | 1 September 2026 | `qwen3.8-coder:27b` | Q4_K_M | the model's own (temp 0.6, top-p 0.95, top-k 20) |
+| gpt-oss 20B | 5 August 2025 | `gpt-oss:20b` | MXFP4 | temp 1.0, top-p 1.0 |
+
+The release date is the day the weights were published. For NEO-CODER-MAX it is that of its
+repository on Hugging Face; the base model, Qwen3.8-27B, is of 14 August 2026.
 
 The tags are the local names the models had on that Mac: only `gpt-oss:20b` exists under
 that name in the Ollama library.
