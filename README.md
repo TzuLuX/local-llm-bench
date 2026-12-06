@@ -342,14 +342,18 @@ Face written as `hf.co/<repository>:<quant>`.
 |---|---|---|---|
 | `gemma` | `hf.co/unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_XL` | UD-Q4_K_XL | 18 GB |
 | `nemotron` | `hf.co/unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF:UD-IQ4_NL` | UD-IQ4_NL | 21 GB |
-| `qwen4` | `qwen4:35b-a3b` | Q4_K_M | 37 GB |
+| `qwen4` | `qwen4:35b-a3b` | Q4_K_M, or NVFP4 on Apple Silicon | 37 GB |
 | `gpt-oss` | `gpt-oss:20b` | MXFP4 | 14 GB |
 
 `gemma` and `nemotron` are the same files as in the Unsloth Studio list, with the same
 sampling. `qwen4` is not: its GGUF repository on Hugging Face holds split files, which
-Ollama cannot pull, and the build in the Ollama library is a larger one (56.4 billion
-parameters). The results in [RESULTS-ollama.md](RESULTS-ollama.md) were obtained with other
-builds of these models: see the configuration table there.
+Ollama cannot pull, and the build in the Ollama library is a larger one (about 56 billion
+parameters). On a Mac with Apple Silicon, Ollama 0.40 pulls it as an NVFP4 build for its MLX
+engine instead of the Q4_K_M GGUF file.
+
+All four passed `wordfreq` through Ollama 0.40.21 on a Mac Studio M1 Max. The results in
+[RESULTS-ollama.md](RESULTS-ollama.md) were obtained with other builds of these models: see
+the configuration table there.
 
 From Hugging Face, Ollama pulls only repositories whose GGUF files are not split and whose
 name, not counting the account, is at most 80 characters long. For any other model, download
